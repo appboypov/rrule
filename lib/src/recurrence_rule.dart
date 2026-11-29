@@ -246,6 +246,7 @@ class RecurrenceRule {
       byWeeks,
       byMonths,
       bySetPositions,
+      weekStart,
     );
   }
 
@@ -268,7 +269,8 @@ class RecurrenceRule {
         equality.equals(other.byYearDays, byYearDays) &&
         equality.equals(other.byWeeks, byWeeks) &&
         equality.equals(other.byMonths, byMonths) &&
-        equality.equals(other.bySetPositions, bySetPositions);
+        equality.equals(other.bySetPositions, bySetPositions) &&
+        other.weekStart == weekStart;
   }
 
   RecurrenceRule copyWith({
@@ -288,6 +290,7 @@ class RecurrenceRule {
     List<int>? byWeeks,
     List<int>? byMonths,
     List<int>? bySetPositions,
+    int? weekStart,
   }) {
     assert(until.isValidRruleDateTime);
     assert(
@@ -318,6 +321,7 @@ class RecurrenceRule {
       byWeeks: byWeeks ?? this.byWeeks,
       byMonths: byMonths ?? this.byMonths,
       bySetPositions: bySetPositions ?? this.bySetPositions,
+      weekStart: weekStart ?? this.weekStart,
     );
   }
 

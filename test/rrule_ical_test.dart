@@ -33,7 +33,8 @@ void main() {
     );
   }
 
-  // All examples taken from https://tools.ietf.org/html/rfc5545#section-3.8.5.3.
+  // All examples taken from https://tools.ietf.org/html/rfc5545#section-3.8.5.3,
+  // except the ones marked as supplemental.
   // - Some RRULE-strings had some fields reordered to match the production rule
   //   (recur-rule-part) order and remain consistent. The original string is
   //   prepended as a comment.
@@ -554,6 +555,7 @@ void main() {
     ],
     isInfinite: true,
   );
+  // Supplemental: week numbers depend on the week start.
   group('Sunday of week number 1, twice', () {
     testRrule(
       'with weekStart monday',
@@ -588,6 +590,23 @@ void main() {
       ],
     );
   });
+  // Supplemental: the last week counts from the week start.
+  testRrule(
+    'Saturday of the last week with weekStart sunday, twice',
+    string: 'RRULE:FREQ=YEARLY;COUNT=2;BYDAY=SA;BYWEEKNO=-1;WKST=SU',
+    rrule: RecurrenceRule(
+      frequency: Frequency.yearly,
+      count: 2,
+      byWeekDays: [ByWeekDayEntry(DateTime.saturday)],
+      byWeeks: const [-1],
+      weekStart: DateTime.sunday,
+    ),
+    start: DateTime.utc(2023, 1, 1, 9, 0, 0),
+    expected: [
+      DateTime.utc(2023, 12, 30, 9, 0, 0),
+      DateTime.utc(2024, 12, 28, 9, 0, 0),
+    ],
+  );
   testRrule(
     'Every Thursday in March, forever',
     // RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=TH
@@ -858,6 +877,23 @@ void main() {
         ),
         start: DateTime.utc(1997, 8, 5, 9, 0, 0),
         expected: [5, 17, 19, 31].map((d) => DateTime.utc(1997, 8, d, 9, 0, 0)),
+      );
+      // Supplemental: a week start in the middle of the week.
+      testRrule(
+        'with weekStart wednesday',
+        string: 'RRULE:FREQ=WEEKLY;COUNT=4;INTERVAL=2;BYDAY=TU,TH;WKST=WE',
+        rrule: RecurrenceRule(
+          frequency: Frequency.weekly,
+          count: 4,
+          interval: 2,
+          byWeekDays: [
+            ByWeekDayEntry(DateTime.tuesday),
+            ByWeekDayEntry(DateTime.thursday),
+          ],
+          weekStart: DateTime.wednesday,
+        ),
+        start: DateTime.utc(1997, 8, 5, 9, 0, 0),
+        expected: [5, 14, 19, 28].map((d) => DateTime.utc(1997, 8, d, 9, 0, 0)),
       );
     },
   );
