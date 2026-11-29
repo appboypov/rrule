@@ -228,6 +228,7 @@ class RecurrenceRuleFromStringDecoder
       byWeeks: byWeeks ?? [],
       byMonths: byMonths ?? [],
       bySetPositions: bySetPositions ?? [],
+      weekStart: weekStart,
     );
   }
 
