@@ -91,7 +91,7 @@ class RecurrenceRule {
           '[BYSETPOS] MUST only be used in conjunction with another BYxxx rule '
           'part.',
         ),
-        assert(weekStart == null || weekStart == DateTime.monday);
+        assert(weekStart.isValidRruleDayOfWeek);
 
   factory RecurrenceRule.fromString(
     String input, {
@@ -157,8 +157,6 @@ class RecurrenceRule {
   bool get hasBySetPositions => bySetPositions.isNotEmpty;
 
   /// Corresponds to the `WKST` property.
-  ///
-  /// Only [DateTime.monday] is currently supported!
   ///
   /// See also:
   /// - [actualWeekStart], for the resolved value if this is not set.

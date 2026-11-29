@@ -174,8 +174,6 @@ void main() {
       ...[2, 9, 16, 23].map((d) => DateTime.utc(1997, 12, d, 9, 0, 0)),
     ],
   );
-  /*
-  TODO(JonasWanke): Re-add these tests when we support WKST again.
   testRrule(
     'Every other week - forever',
     string: 'RRULE:FREQ=WEEKLY;INTERVAL=2;WKST=SU',
@@ -192,7 +190,7 @@ void main() {
       ...[11, 25].map((d) => DateTime.utc(1997, 11, d, 9, 0, 0)),
       ...[9, 23].map((d) => DateTime.utc(1997, 12, d, 9, 0, 0)),
       ...[6, 20].map((d) => DateTime.utc(1998, 1, d, 9, 0, 0)),
-      ...[3, 18].map((d) => DateTime.utc(1998, 2, d, 9, 0, 0)),
+      ...[3, 17].map((d) => DateTime.utc(1998, 2, d, 9, 0, 0)),
     ],
     isInfinite: true,
   );
@@ -212,10 +210,10 @@ void main() {
         frequency: Frequency.weekly,
         until: DateTime.utc(1997, 10, 07),
         weekStart: DateTime.sunday,
-        byWeekDays: {
+        byWeekDays: [
           ByWeekDayEntry(DateTime.tuesday),
           ByWeekDayEntry(DateTime.thursday),
-        },
+        ],
       ),
       start: DateTime.utc(1997, 9, 2, 9, 0, 0),
       expected: expected,
@@ -228,10 +226,10 @@ void main() {
       rrule: RecurrenceRule(
         frequency: Frequency.weekly,
         count: 10,
-        byWeekDays: {
+        byWeekDays: [
           ByWeekDayEntry(DateTime.tuesday),
           ByWeekDayEntry(DateTime.thursday),
-        },
+        ],
         weekStart: DateTime.sunday,
       ),
       start: DateTime.utc(1997, 9, 2, 9, 0, 0),
@@ -249,11 +247,11 @@ void main() {
       frequency: Frequency.weekly,
       until: DateTime.utc(1997, 12, 24),
       interval: 2,
-      byWeekDays: {
+      byWeekDays: [
         ByWeekDayEntry(DateTime.monday),
         ByWeekDayEntry(DateTime.wednesday),
         ByWeekDayEntry(DateTime.friday),
-      },
+      ],
       weekStart: DateTime.sunday,
     ),
     start: DateTime.utc(1997, 9, 1, 9, 0, 0),
@@ -276,10 +274,10 @@ void main() {
       frequency: Frequency.weekly,
       count: 8,
       interval: 2,
-      byWeekDays: {
+      byWeekDays: [
         ByWeekDayEntry(DateTime.tuesday),
         ByWeekDayEntry(DateTime.thursday),
-      },
+      ],
       weekStart: DateTime.sunday,
     ),
     start: DateTime.utc(1997, 9, 2, 9, 0, 0),
@@ -288,7 +286,6 @@ void main() {
       ...[2, 14, 16].map((d) => DateTime.utc(1997, 10, d, 9, 0, 0)),
     ],
   );
-  */
   testRrule(
     'Monthly on the first Friday for 10 occurrences',
     string: 'RRULE:FREQ=MONTHLY;COUNT=10;BYDAY=1FR',
@@ -557,6 +554,40 @@ void main() {
     ],
     isInfinite: true,
   );
+  group('Sunday of week number 1, twice', () {
+    testRrule(
+      'with weekStart monday',
+      string: 'RRULE:FREQ=YEARLY;COUNT=2;BYDAY=SU;BYWEEKNO=1;WKST=MO',
+      rrule: RecurrenceRule(
+        frequency: Frequency.yearly,
+        count: 2,
+        byWeekDays: [ByWeekDayEntry(DateTime.sunday)],
+        byWeeks: const [1],
+        weekStart: DateTime.monday,
+      ),
+      start: DateTime.utc(2023, 1, 1, 9, 0, 0),
+      expected: [
+        DateTime.utc(2023, 1, 8, 9, 0, 0),
+        DateTime.utc(2024, 1, 7, 9, 0, 0),
+      ],
+    );
+    testRrule(
+      'with weekStart sunday',
+      string: 'RRULE:FREQ=YEARLY;COUNT=2;BYDAY=SU;BYWEEKNO=1;WKST=SU',
+      rrule: RecurrenceRule(
+        frequency: Frequency.yearly,
+        count: 2,
+        byWeekDays: [ByWeekDayEntry(DateTime.sunday)],
+        byWeeks: const [1],
+        weekStart: DateTime.sunday,
+      ),
+      start: DateTime.utc(2023, 1, 1, 9, 0, 0),
+      expected: [
+        DateTime.utc(2023, 1, 1, 9, 0, 0),
+        DateTime.utc(2023, 12, 31, 9, 0, 0),
+      ],
+    );
+  });
   testRrule(
     'Every Thursday in March, forever',
     // RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=TH
@@ -811,26 +842,23 @@ void main() {
         start: DateTime.utc(1997, 8, 5, 9, 0, 0),
         expected: [5, 10, 19, 24].map((d) => DateTime.utc(1997, 8, d, 9, 0, 0)),
       );
-      /*
-    TODO(JonasWanke): Re-add this test when we support WKST again.
-    testRrule(
-      'with weekStart sunday',
-      // RRULE:FREQ=WEEKLY;INTERVAL=2;COUNT=4;BYDAY=TU,SU;WKST=SU
-      string: 'RRULE:FREQ=WEEKLY;COUNT=4;INTERVAL=2;BYDAY=TU,SU;WKST=SU',
-      rrule: RecurrenceRule(
-        frequency: Frequency.weekly,
-        count: 4,
-        interval: 2,
-        byWeekDays: {
-          ByWeekDayEntry(DateTime.tuesday),
-          ByWeekDayEntry(DateTime.sunday),
-        },
-        weekStart: DateTime.sunday,
-      ),
-      start: DateTime.utc(1997, 8, 5, 9, 0, 0),
-      expected: [5, 17, 19, 31].map((d) => DateTime.utc(1997, 8, d, 9, 0, 0)),
-    );
-   */
+      testRrule(
+        'with weekStart sunday',
+        // RRULE:FREQ=WEEKLY;INTERVAL=2;COUNT=4;BYDAY=TU,SU;WKST=SU
+        string: 'RRULE:FREQ=WEEKLY;COUNT=4;INTERVAL=2;BYDAY=TU,SU;WKST=SU',
+        rrule: RecurrenceRule(
+          frequency: Frequency.weekly,
+          count: 4,
+          interval: 2,
+          byWeekDays: [
+            ByWeekDayEntry(DateTime.tuesday),
+            ByWeekDayEntry(DateTime.sunday),
+          ],
+          weekStart: DateTime.sunday,
+        ),
+        start: DateTime.utc(1997, 8, 5, 9, 0, 0),
+        expected: [5, 17, 19, 31].map((d) => DateTime.utc(1997, 8, d, 9, 0, 0)),
+      );
     },
   );
   testRrule(

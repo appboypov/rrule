@@ -17,6 +17,12 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### 📦 Build & CI
 -->
 
+## 0.2.19 · 2026-11-29
+
+### 🎉 New Features
+
+- support every `WKST` value: weekly sets, the `INTERVAL` of `WEEKLY` rules and `BYWEEKNO` count weeks from the week start of the rule
+
 ## 0.2.18 · 2026-01-06
 
 ### 🐛 Bug Fixes
